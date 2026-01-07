@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexGen ATS | Smart Resume Screening</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+
+        .drop-zone {
+            border: 2px dashed #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.active {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .score-circle {
+            transition: stroke-dashoffset 1s ease-out;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .sidebar-item.active {
+            background: white;
+            color: #6366f1;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+    <div class="flex h-screen w-full">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-50 border-r border-slate-200 p-6 hidden md:flex flex-col">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white text-xl font-bold">
+                    N
+                </div>
+                <span class="text-xl font-bold tracking-tight">NexGen <span class="text-indigo-600">ATS</span></span>
+            </div>
+
+            <nav class="flex-1 space-y-2">
+                <a href="#" class="sidebar-item active flex items-center gap-3 p-3 rounded-lg font-medium">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <a href="#" class="sidebar-item text-slate-500 hover:text-indigo-600 flex items-center gap-3 p-3 rounded-lg font-medium transition-all">
+                    <i class="fa-solid fa-users"></i> Candidates
+                </a>
+                <a href="#" class="sidebar-item text-slate-500 hover:text-indigo-600 flex items-center gap-3 p-3 rounded-lg font-medium transition-all">
+                    <i class="fa-solid fa-briefcase"></i> Jobs
+                </a>
+                <a href="#" class="sidebar-item text-slate-500 hover:text-indigo-600 flex items-center gap-3 p-3 rounded-lg font-medium transition-all">
+                    <i class="fa-solid fa-calendar"></i> Interviews
+                </a>
+            </nav>
+
+            <div class="mt-auto pt-6 border-t border-slate-200">
+                <div class="flex items-center gap-3 p-2 bg-white rounded-xl shadow-sm border border-slate-100">
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Recruiter&background=6366f1&color=fff" class="w-10 h-10 rounded-lg" alt="User">
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold truncate">Sarah Jenkins</p>
+                        <p class="text-xs text-slate-400">Senior Recruiter</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Analyze Resume</h1>
+                    <p class="text-slate-500">Upload a resume to check its ATS compatibility score.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button class="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-lg transition-colors">
+                        View History
+                    </button>
+                    <button class="px-6 py-2 gradient-bg text-white font-semibold rounded-lg shadow-lg shadow-indigo-200 hover:opacity-90 transition-opacity">
+                        <i class="fa-solid fa-plus mr-2"></i> New Job Post
+                    </button>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Upload Section -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div id="dropZone" class="drop-zone glass-card rounded-2xl p-12 text-center cursor-pointer">
+                        <input type="file" id="fileInput" class="hidden" accept=".pdf,.doc,.docx">
+                        <div class="mb-4 inline-flex items-center justify-center w-16 h-16 bg-indigo-50 text-indigo-500 rounded-full">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold mb-1">Upload Resume</h3>
+                        <p class="text-slate-400 text-sm mb-6">Drag and drop or click to browse (PDF, DOCX)</p>
+                        <div id="fileInfo" class="hidden py-3 px-4 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-700" id="fileName">resume.pdf</span>
+                            <i class="fa-solid fa-circle-check text-green-500"></i>
+                        </div>
+                        <button onclick="simulateAnalysis()" id="analyzeBtn" class="w-full py-3 bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-900 transition-colors disabled:opacity-50">
+                            Start Analysis
+                        </button>
+                    </div>
+
+                    <!-- Analysis Loader (Hidden) -->
+                    <div id="loader" class="hidden glass-card rounded-2xl p-8 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-indigo-600 uppercase tracking-wider">Parsing AI Data...</span>
+                            <span class="text-sm text-slate-400" id="progressText">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div id="progressBar" class="h-full gradient-bg transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="h-10 shimmer rounded-lg"></div>
+                            <div class="h-10 shimmer rounded-lg"></div>
+                            <div class="h-10 shimmer rounded-lg"></div>
+                            <div class="h-10 shimmer rounded-lg"></div>
+                        </div>
+                    </div>
+
+                    <!-- Job Matching Section -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h4 class="font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-500"></i> Match Against Role
+                        </h4>
+                        <select class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>Senior Frontend Developer (Full-time)</option>
+                            <option>Product UI Designer</option>
+                            <option>Fullstack Engineer (Node.js)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Results Section (Right Side) -->
+                <div class="lg:col-span-5">
+                    <div id="resultsCard" class="glass-card rounded-2xl p-8 h-full opacity-40 grayscale pointer-events-none transition-all duration-500">
+                        <div class="text-center mb-8">
+                            <div class="relative inline-block">
+                                <svg class="w-32 h-32 transform -rotate-90">
+                                    <circle cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-100" />
+                                    <circle id="scoreCircle" cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="364" stroke-dashoffset="364" class="text-indigo-500 score-circle" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="text-3xl font-bold" id="scoreValue">0</span>
+                                    <span class="text-[10px] text-slate-400 uppercase font-bold">ATS Score</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Core Insights</h5>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 bg-green-50 rounded-xl border border-green-100">
+                                        <div class="flex items-center gap-3">
+                                            <i class="fa-solid fa-check-circle text-green-500"></i>
+                                            <span class="text-sm font-medium">Standard Formatting</span>
+                                        </div>
+                                        <span class="text-xs text-green-600 font-bold">PASS</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-amber-50 rounded-xl border border-amber-100">
+                                        <div class="flex items-center gap-3">
+                                            <i class="fa-solid fa-circle-exclamation text-amber-500"></i>
+                                            <span class="text-sm font-medium">Keyword Density</span>
+                                        </div>
+                                        <span class="text-xs text-amber-600 font-bold">MEDIUM</span>
+                                    </div>
+                                    <div id="missingSection" class="p-3 bg-rose-50 rounded-xl border border-rose-100 hidden">
+                                        <div class="flex items-center gap-3">
+                                            <i class="fa-solid fa-circle-xmark text-rose-500"></i>
+                                            <span class="text-sm font-medium">Missing: React Query</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-6 border-t border-slate-100">
+                                <h5 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Skill Cloud Matching</h5>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-bold">JavaScript</span>
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-bold">TypeScript</span>
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-bold">React</span>
+                                    <span class="px-3 py-1 bg-slate-200 text-slate-500 rounded-full text-xs font-bold">Docker</span>
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-bold">Tailwind</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="w-full mt-8 py-3 border-2 border-slate-200 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors">
+                            Download Detailed Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loader = document.getElementById('loader');
+        const resultsCard = document.getElementById('resultsCard');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const scoreValue = document.getElementById('scoreValue');
+        const scoreCircle = document.getElementById('scoreCircle');
+
+        // Drag and Drop Handling
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('active');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('active');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('active');
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            fileName.textContent = file.name;
+            fileInfo.classList.remove('hidden');
+            analyzeBtn.disabled = false;
+        }
+
+        function simulateAnalysis() {
+            analyzeBtn.classList.add('hidden');
+            loader.classList.remove('hidden');
+            dropZone.classList.add('hidden');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 10) + 5;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    showResults();
+                }
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${progress}%`;
+            }, 200);
+        }
+
+        function showResults() {
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                resultsCard.classList.remove('opacity-40', 'grayscale', 'pointer-events-none');
+                
+                // Animate Score
+                const targetScore = 84;
+                let currentScore = 0;
+                const scoreInterval = setInterval(() => {
+                    currentScore++;
+                    scoreValue.textContent = currentScore;
+                    
+                    // Update circle dash offset (circumference is approx 364)
+                    const offset = 364 - (364 * currentScore / 100);
+                    scoreCircle.style.strokeDashoffset = offset;
+
+                    if (currentScore >= targetScore) {
+                        clearInterval(scoreInterval);
+                        document.getElementById('missingSection').classList.remove('hidden');
+                    }
+                }, 20);
+
+                // Add reset option
+                const resetBtn = document.createElement('button');
+                resetBtn.innerHTML = '<i class="fa-solid fa-rotate-left mr-2"></i> New Analysis';
+                resetBtn.className = "w-full mt-4 py-3 bg-indigo-50 text-indigo-600 font-bold rounded-xl hover:bg-indigo-100 transition-colors";
+                resetBtn.onclick = () => location.reload();
+                dropZone.parentNode.appendChild(resetBtn);
+                
+            }, 500);
+        }
+    </script>
+</body>
+</html>
